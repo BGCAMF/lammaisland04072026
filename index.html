@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>南丫島童軍探索隨身指南 (天雨修正版)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 圖標庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .scout-green {
+            background-color: #1b4d3e;
+        }
+        .scout-gold {
+            background-color: #f2a900;
+        }
+        .text-scout-green {
+            color: #1b4d3e;
+        }
+        .active-tab {
+            color: #1b4d3e !important;
+            font-weight: 700;
+        }
+        .pulse-marker {
+            animation: markerPulse 2s infinite;
+        }
+        @keyframes markerPulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen flex flex-col justify-between bg-slate-50 relative pb-20 shadow-2xl">
+
+    <!-- Toast 提示組件 -->
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 w-11/12 max-w-xs transition-all duration-300">
+        <span id="toast-icon" class="text-yellow-400"><i class="fas fa-info-circle"></i></span>
+        <span id="toast-message" class="text-sm font-medium"></span>
+    </div>
+
+    <!-- 頂部 Header -->
+    <header class="scout-green text-white p-4 rounded-b-2xl shadow-md sticky top-0 z-40">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="bg-amber-400 p-2.5 rounded-full text-emerald-950 shadow-inner">
+                    <i class="fa-solid fa-umbrella text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-base leading-tight tracking-wide">南丫島童軍隨身指南</h1>
+                    <p class="text-[10px] text-yellow-300 font-bold">☔ 天雨安全打卡特別版</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <span id="header-score" class="bg-yellow-500 text-slate-900 px-3 py-1 rounded-full text-xs font-black shadow-md flex items-center space-x-1">
+                    <i class="fa-solid fa-medal"></i> <span id="score-val">0</span> 分
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="p-4 flex-grow overflow-y-auto">
+
+        <!-- 登記初始畫面 -->
+        <div id="section-setup" class="space-y-4">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center">
+                <div class="text-5xl my-3">🌧️</div>
+                <h2 class="text-xl font-bold text-slate-800">小隊簽到</h2>
+                <p class="text-gray-500 text-xs mt-1">天雨路滑，童軍無懼！輸入小隊資料，開啟今日精簡有趣的南丫島打卡探索之旅！</p>
+                
+                <div class="mt-5 space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">小隊名稱 / 旅團名稱</label>
+                        <input type="text" id="input-team-name" placeholder="例如：美孚第一旅 A隊" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-700 focus:outline-none text-sm transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">小隊長名字</label>
+                        <input type="text" id="input-leader-name" placeholder="例如：陳大文" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-700 focus:outline-none text-sm transition">
+                    </div>
+                </div>
+
+                <button onclick="startAdventure()" class="w-full mt-6 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+                    <span>開始南丫島探索</span>
+                    <i class="fa-solid fa-compass"></i>
+                </button>
+            </div>
+
+            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100 flex items-start space-x-3">
+                <span class="text-emerald-700 mt-0.5"><i class="fa-solid fa-cloud-sun-rain"></i></span>
+                <div class="text-left">
+                    <h4 class="text-xs font-bold text-emerald-950">今日天氣備忘</h4>
+                    <p class="text-[11px] text-emerald-800 leading-relaxed mt-0.5">
+                        不玩水、不繩結！隨身指南已調整為**「大街創意雨傘遮陣、豆腐花幸福照、洪聖爺沙灘安全乾燥區型格打卡」**。不需任何額外物資，讓小隊輕鬆避雨玩定向！
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 區塊: 探索定向與地圖 (Main Dashboard) -->
+        <div id="section-dashboard" class="hidden space-y-4">
+            
+            <!-- 小隊信息橫幅 -->
+            <div class="bg-gradient-to-r from-emerald-800 to-emerald-900 text-white p-4 rounded-2xl shadow-sm flex justify-between items-center">
+                <div>
+                    <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">歡迎探索！</span>
+                    <h2 id="summary-team-name" class="text-base font-black">小組名稱</h2>
+                    <p class="text-[11px] text-emerald-100 mt-0.5">
+                        <i class="fa-solid fa-user-ninja mr-1"></i> 隊長：<span id="summary-leader-name">---</span>
+                    </p>
+                </div>
+                <div class="text-right border-l border-emerald-700 pl-4">
+                    <span class="text-[10px] text-emerald-300">完成關卡</span>
+                    <p class="text-lg font-black text-yellow-400" id="progress-text">0 / 6</p>
+                </div>
+            </div>
+
+            <!-- 互動式 SVG 手繪風格地圖 -->
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-2 px-1">
+                    <h3 class="font-bold text-slate-800 text-xs flex items-center">
+                        <i class="fa-solid fa-map text-emerald-700 mr-1.5"></i> 南丫島探索地圖 (點擊標記有詳情)
+                    </h3>
+                    <span class="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">☔ 安全路線線網</span>
+                </div>
+
+                <!-- 互動式 SVG Canvas 地圖 -->
+                <div class="relative bg-sky-50 rounded-xl overflow-hidden border border-slate-200">
+                    <svg viewBox="0 0 400 450" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 海洋背景/陸地輪廓 -->
+                        <path d="M 50,0 Q 120,80 180,110 T 320,180 T 340,320 T 260,420 T 150,450 T 80,420 Q 30,350 40,250 Z" fill="#eafaf1" stroke="#a3e635" stroke-width="3" />
+                        
+                        <!-- 主要探索行山徑路網 -->
+                        <path id="trail-path" d="M 95,65 Q 115,100 110,130 T 160,190 T 215,230 T 255,270 T 265,340 T 310,380" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6,4" />
+                        
+                        <!-- 裝飾雨滴 -->
+                        <path d="M 40,50 L 38,60" stroke="#bae6fd" stroke-width="2" />
+                        <path d="M 120,30 L 118,40" stroke="#bae6fd" stroke-width="2" />
+                        <path d="M 330,60 L 328,70" stroke="#bae6fd" stroke-width="2" />
+                        <path d="M 280,150 L 278,160" stroke="#bae6fd" stroke-width="2" />
+
+                        <!-- 定向關卡地標 (CP) 標記點 -->
+                        <!-- CP1: 碼頭 -->
+                        <g class="cursor-pointer group" onclick="highlightMapItem('cp', 1)">
+                            <circle cx="95" cy="65" r="10" fill="#1b4d3e" class="pulse-marker" />
+                            <text x="95" y="68" font-size="8" fill="white" font-weight="bold" text-anchor="middle">1</text>
+                            <text x="110" y="60" font-size="9" fill="#0f172a" font-weight="bold">CP1 碼頭</text>
+                        </g>
+
+                        <!-- CP2: 郵筒 -->
+                        <g class="cursor-pointer group" onclick="highlightMapItem('cp', 2)">
+                            <circle cx="110" cy="115" r="10" fill="#1b4d3e" />
+                            <text x="110" y="118" font-size="8" fill="white" font-weight="bold" text-anchor="middle">2</text>
+                            <text x="50" y="118" font-size="9" fill="#0f172a" font-weight="bold">CP2 皇家郵筒</text>
+                        </g>
+
+                        <!-- CP3: 天后廟 -->
+                        <g class="cursor-pointer group" onclick="highlightMapItem('cp', 3)">
+                            <circle cx="140" cy="175" r="10" fill="#1b4d3e" />
+                            <text x="140" y="178" font-size="8" fill="white" font-weight="bold" text-anchor="middle">3</text>
+                            <text x="155" y="178" font-size="9" fill="#0f172a" font-weight="bold">CP3 天后廟</text>
+                        </g>
+
+                        <!-- CP4: 雨中遮陣 -->
+                        <g class="cursor-pointer group" onclick="highlightMapItem('cp', 4)">
+                            <circle cx="205" cy="225" r="10" fill="#1b4d3e" />
+                            <text x="205" y="228" font-size="8" fill="white" font-weight="bold" text-anchor="middle">4</text>
+                            <text x="220" y="225" font-size="9" fill="#0f172a" font-weight="bold">CP4 雨中創意遮陣</text>
+                        </g>
+
+                        <!-- CP5: 亞婆豆腐花 -->
+                        <g class="cursor-pointer group" onclick="highlightMapItem('cp', 5)">
+                            <circle cx="260" cy="290" r="10" fill="#1b4d3e" />
+                            <text x="260" y="293" font-size="8" fill="white" font-weight="bold" text-anchor="middle">5</text>
+                            <text x="275" y="293" font-size="9" fill="#0f172a" font-weight="bold">CP5 豆腐花</text>
+                        </g>
+
+                        <!-- CP6: 洪聖爺沙灘 -->
+                        <g class="cursor-pointer group" onclick="highlightMapItem('cp', 6)">
+                            <circle cx="310" cy="380" r="10" fill="#1b4d3e" />
+                            <text x="310" y="383" font-size="8" fill="white" font-weight="bold" text-anchor="middle">6</text>
+                            <text x="210" y="383" font-size="9" fill="#0f172a" font-weight="bold">CP6 洪聖爺沙灘打卡</text>
+                        </g>
+
+                        <!-- 精選特色店標記 (Food & Souvenirs) -->
+                        <g class="cursor-pointer" onclick="highlightMapItem('food', 'r1')">
+                            <rect x="110" y="80" width="14" height="14" rx="3" fill="#f59e0b" />
+                            <text x="117" y="90" font-size="9" fill="white" font-weight="bold" text-anchor="middle">R1</text>
+                        </g>
+                        <g class="cursor-pointer" onclick="highlightMapItem('food', 'r2')">
+                            <rect x="135" y="140" width="14" height="14" rx="3" fill="#f59e0b" />
+                            <text x="142" y="150" font-size="9" fill="white" font-weight="bold" text-anchor="middle">R2</text>
+                        </g>
+                        <g class="cursor-pointer" onclick="highlightMapItem('food', 's1')">
+                            <rect x="155" y="105" width="14" height="14" rx="3" fill="#d97706" />
+                            <text x="162" y="115" font-size="9" fill="white" font-weight="bold" text-anchor="middle">S1</text>
+                        </g>
+                        <g class="cursor-pointer" onclick="highlightMapItem('food', 's3')">
+                            <rect x="175" y="130" width="14" height="14" rx="3" fill="#d97706" />
+                            <text x="182" y="140" font-size="9" fill="white" font-weight="bold" text-anchor="middle">S3</text>
+                        </g>
+                    </svg>
+
+                    <!-- 地圖動態浮窗說明 -->
+                    <div id="map-popover" class="absolute bottom-2 left-2 right-2 bg-slate-900/90 backdrop-blur-sm text-white text-[11px] p-2 rounded-xl flex justify-between items-center transition-all duration-300 transform translate-y-0 opacity-100">
+                        <span id="popover-text">💡 點擊地圖圓點(CP)、橙色(R/S)可查看各打卡地標與名產！</span>
+                        <button onclick="closePopover()" class="text-amber-400 font-bold ml-2 text-xs">關閉</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 定向挑戰任務清單 -->
+            <div class="space-y-2.5">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center">
+                    <i class="fa-solid fa-flag-checkered text-emerald-700 mr-1.5"></i> 今日安全定向關卡
+                </h3>
+
+                <!-- CP 1 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div id="cp-badge-1" class="bg-emerald-100 text-emerald-800 font-black w-8 h-8 rounded-lg flex items-center justify-center text-xs">1</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs">CP1: 榕樹灣碼頭 ➔ 歷史考驗</h4>
+                            <p class="text-[10px] text-gray-500">南丫島的「丫」字到底代表什麼？</p>
+                        </div>
+                    </div>
+                    <button id="btn-cp1" onclick="openCPModal(1)" class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-800 transition shrink-0">開始</button>
+                </div>
+
+                <!-- CP 2 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div id="cp-badge-2" class="bg-emerald-100 text-emerald-800 font-black w-8 h-8 rounded-lg flex items-center justify-center text-xs">2</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs">CP2: 大街旁 ➔ 尋找皇家郵筒</h4>
+                            <p class="text-[10px] text-gray-500">尋找古老綠色郵筒，認真觀察它的徽章！</p>
+                        </div>
+                    </div>
+                    <button id="btn-cp2" onclick="openCPModal(2)" class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-800 transition shrink-0">開始</button>
+                </div>
+
+                <!-- CP 3 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div id="cp-badge-3" class="bg-emerald-100 text-emerald-800 font-black w-8 h-8 rounded-lg flex items-center justify-center text-xs">3</div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs">CP3: 天后古廟 ➔ 西洋石獅調查</h4>
+                            <p class="text-[10px] text-gray-500">尋找全港最獨一無二的廟宇守護獅子。</p>
+                        </div>
+                    </div>
+                    <button id="btn-cp3" onclick="openCPModal(3)" class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-800 transition shrink-0">開始</button>
+                </div>
+
+                <!-- CP 4 (打卡) -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div id="cp-badge-4" class="bg-blue-100 text-blue-800 font-black w-8 h-8 rounded-lg flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-umbrella"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs">CP4: 雨中創意遮陣大合照 <span class="bg-blue-100 text-blue-800 text-[9px] px-1 rounded font-bold">雨日打卡</span></h4>
+                            <p class="text-[10px] text-gray-500">全隊發揮創意，用雨傘排陣大合照！</p>
+                        </div>
+                    </div>
+                    <button id="btn-cp4" onclick="openCPModal(4)" class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-800 transition shrink-0">開始</button>
+                </div>
+
+                <!-- CP 5 (打卡) -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div id="cp-badge-5" class="bg-blue-100 text-blue-800 font-black w-8 h-8 rounded-lg flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-bowl-food"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs">CP5: 亞婆豆腐花 ➔ 幸福吃相大合照 <span class="bg-blue-100 text-blue-800 text-[9px] px-1 rounded font-bold">美味打卡</span></h4>
+                            <p class="text-[10px] text-gray-500">一邊食熱熱嘅豆花，一邊影最幸福吃相照！</p>
+                        </div>
+                    </div>
+                    <button id="btn-cp5" onclick="openCPModal(5)" class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-800 transition shrink-0">開始</button>
+                </div>
+
+                <!-- CP 6 (打卡) -->
+                <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <div id="cp-badge-6" class="bg-blue-100 text-blue-800 font-black w-8 h-8 rounded-lg flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-umbrella-beach"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs">CP6: 洪聖爺灣沙灘 ➔ 煙雨海岸安全打卡 <span class="bg-blue-100 text-blue-800 text-[9px] px-1 rounded font-bold">安全打卡</span></h4>
+                            <p class="text-[10px] text-gray-500">在沙灘乾燥安全線，擺出風雨同路微笑 Pose！</p>
+                        </div>
+                    </div>
+                    <button id="btn-cp6" onclick="openCPModal(6)" class="bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-800 transition shrink-0">開始</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 區塊: 美食與手信推薦 (Food & Souvenirs Tab) -->
+        <div id="section-checklist" class="hidden space-y-4">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex items-center space-x-2 mb-2">
+                    <span class="text-2xl">🍜</span>
+                    <div>
+                        <h3 class="font-black text-slate-800 text-sm">南丫島（榕樹灣）特色美食推薦</h3>
+                        <p class="text-[10px] text-gray-500">在有蓋餐廳內避雨並大飽口福！</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- 推薦 1 -->
+                    <div class="p-3 bg-amber-50/50 border border-amber-100 rounded-xl flex justify-between items-start">
+                        <div class="space-y-1">
+                            <span class="bg-yellow-500 text-slate-900 text-[9px] font-black px-2 py-0.5 rounded-full">R1 本地港式風味</span>
+                            <h4 class="font-bold text-slate-800 text-xs mt-1">壽記茶餐廳 / 榕樹灣茶座</h4>
+                            <p class="text-[10px] text-gray-600">
+                                <strong>推介：</strong>招牌西多士、港式乾炒牛河、凍/熱檸茶。
+                            </p>
+                            <p class="text-xs text-emerald-800 font-bold">預算：約 HK$50 - $70 / 人</p>
+                        </div>
+                        <button onclick="highlightMapItem('food', 'r1'); switchTab('tab-dashboard')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold p-1.5 rounded-lg text-xs shrink-0 shadow-sm">
+                            <i class="fa-solid fa-location-dot"></i> 地圖
+                        </button>
+                    </div>
+
+                    <!-- 推薦 2 -->
+                    <div class="p-3 bg-amber-50/50 border border-amber-100 rounded-xl flex justify-between items-start">
+                        <div class="space-y-1">
+                            <span class="bg-yellow-500 text-slate-900 text-[9px] font-black px-2 py-0.5 rounded-full">R2 西式休閒與輕食</span>
+                            <h4 class="font-bold text-slate-800 text-xs mt-1">書虫咖啡 (The Bookworm Cafe)</h4>
+                            <p class="text-[10px] text-gray-600">
+                                <strong>推介：</strong>全日素食早餐、自製鬆餅、香濃朱古力。
+                            </p>
+                            <p class="text-xs text-emerald-800 font-bold">預算：約 HK$60 - $90 / 人</p>
+                        </div>
+                        <button onclick="highlightMapItem('food', 'r2'); switchTab('tab-dashboard')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold p-1.5 rounded-lg text-xs shrink-0 shadow-sm">
+                            <i class="fa-solid fa-location-dot"></i> 地圖
+                        </button>
+                    </div>
+
+                    <!-- 推薦 3 -->
+                    <div class="p-3 bg-amber-50/50 border border-amber-100 rounded-xl flex justify-between items-start">
+                        <div class="space-y-1">
+                            <span class="bg-yellow-500 text-slate-900 text-[9px] font-black px-2 py-0.5 rounded-full">R3 必食地標甜品</span>
+                            <h4 class="font-bold text-slate-800 text-xs mt-1">建興亞婆豆腐花</h4>
+                            <p class="text-[10px] text-gray-600">
+                                <strong>推介：</strong>經典凍/熱豆腐花（滑嫩無比，加黃糖極佳）。
+                            </p>
+                            <p class="text-xs text-emerald-800 font-bold">預算：約 HK$15 - $20 / 碗</p>
+                        </div>
+                        <button onclick="highlightMapItem('food', 'r3'); switchTab('tab-dashboard')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold p-1.5 rounded-lg text-xs shrink-0 shadow-sm">
+                            <i class="fa-solid fa-location-dot"></i> 地圖
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 手信推薦區域 -->
+                <div class="flex items-center space-x-2 mt-6 mb-2 border-t pt-4">
+                    <span class="text-2xl">🎁</span>
+                    <div>
+                        <h3 class="font-black text-slate-800 text-sm">南丫島（Lamma）必買老字號及特產手信</h3>
+                        <p class="text-[10px] text-gray-500">島上原創品牌與傳統特產應有盡有！</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- 手信 1 -->
+                    <div class="p-3 bg-sky-50/50 border border-sky-100 rounded-xl flex justify-between items-start">
+                        <div class="space-y-1">
+                            <span class="bg-emerald-800 text-white text-[9px] font-black px-2 py-0.5 rounded-full">S1 老字號醬油特產</span>
+                            <h4 class="font-bold text-slate-800 text-xs mt-1">南丫島金源醬園</h4>
+                            <p class="text-[10px] text-gray-600">
+                                <strong>推介：</strong>招牌手工秘製蝦膏（超香！）、大澳傳統咸蝦醬、秘製甜醬油。
+                            </p>
+                            <p class="text-xs text-amber-800 font-bold">預算：約 HK$30 - $60 / 樽</p>
+                        </div>
+                        <button onclick="highlightMapItem('food', 's1'); switchTab('tab-dashboard')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold p-1.5 rounded-lg text-xs shrink-0 shadow-sm">
+                            <i class="fa-solid fa-location-dot"></i> 地圖
+                        </button>
+                    </div>
+
+                    <!-- 手信 2 -->
+                    <div class="p-3 bg-sky-50/50 border border-sky-100 rounded-xl">
+                        <span class="bg-emerald-800 text-white text-[9px] font-black px-2 py-0.5 rounded-full">S2 傳統手工中式糕點</span>
+                        <h4 class="font-bold text-slate-800 text-xs mt-1">大街老餅家</h4>
+                        <p class="text-[10px] text-gray-600">
+                            <strong>推介：</strong>古法手工香蕉糕（口感軟糯、甜而不膩）、傳統香脆雞仔餅、合桃酥。
+                        </p>
+                        <p class="text-xs text-amber-800 font-bold mt-1">預算：約 HK$20 - $45 / 包</p>
+                    </div>
+
+                    <!-- 手信 3 -->
+                    <div class="p-3 bg-sky-50/50 border border-sky-100 rounded-xl flex justify-between items-start">
+                        <div class="space-y-1">
+                            <span class="bg-emerald-800 text-white text-[9px] font-black px-2 py-0.5 rounded-full">S3 Lamma 原創潮流品牌</span>
+                            <h4 class="font-bold text-slate-800 text-xs mt-1">Lamma Brand 原創精品店</h4>
+                            <p class="text-[10px] text-gray-600">
+                                <strong>推介：</strong>印有標誌性「Lamma」設計的時尚 T-Shirt、本地設計漁夫帽、文青帆布袋等，非常有南丫島海島特色！
+                            </p>
+                            <p class="text-xs text-amber-800 font-bold">預算：約 HK$80 - $250 / 件</p>
+                        </div>
+                        <button onclick="highlightMapItem('food', 's3'); switchTab('tab-dashboard')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold p-1.5 rounded-lg text-xs shrink-0 shadow-sm">
+                            <i class="fa-solid fa-location-dot"></i> 地圖
+                        </button>
+                    </div>
+
+                    <!-- 手信 4 -->
+                    <div class="p-3 bg-sky-50/50 border border-sky-100 rounded-xl">
+                        <span class="bg-emerald-800 text-white text-[9px] font-black px-2 py-0.5 rounded-full">S4 綠色天然香草製品</span>
+                        <h4 class="font-bold text-slate-800 text-xs mt-1">南丫島香草綠製品 (Herbal Products)</h4>
+                        <p class="text-[10px] text-gray-600">
+                            <strong>推介：</strong>天然防蚊蚊怕水（童軍野外必備！）、茶樹手工冷製皂、天然草本香薰油。
+                        </p>
+                        <p class="text-xs text-amber-800 font-bold mt-1">預算：約 HK$40 - $100 / 件</p>
+                    </div>
+
+                    <!-- 手信 5 -->
+                    <div class="p-3 bg-sky-50/50 border border-sky-100 rounded-xl">
+                        <span class="bg-emerald-800 text-white text-[9px] font-black px-2 py-0.5 rounded-full">S5 阿婆豆腐花旁古早雜貨店</span>
+                        <h4 class="font-bold text-slate-800 text-xs mt-1">古法手工茶粿與椰子糖</h4>
+                        <p class="text-[10px] text-gray-600">
+                            <strong>推介：</strong>傳統客家雞屎藤茶粿、艾草糯米茶粿、古法純手工椰子糖（濃郁椰香，甜潤可口）。
+                        </p>
+                        <p class="text-xs text-amber-800 font-bold mt-1">預算：約 HK$10 - $30 / 份</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-3 bg-slate-50 border border-slate-100 rounded-xl text-center">
+                    <p class="text-[10px] text-slate-500 leading-relaxed">
+                        🛒 <strong>手信付款小貼士：</strong>島上絕大多數店鋪（包括 Lamma Brand 潮流精品店）都支持使用八達通、AlipayHK 或 PayMe 付款，非常方便快捷！
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 區塊: 行程表 (Schedule Tab) -->
+        <div id="section-schedule" class="hidden space-y-4">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+                <h3 class="font-black text-slate-800 text-sm mb-1 flex items-center">
+                    <i class="fa-regular fa-calendar-days text-emerald-700 mr-1.5"></i> 行程時間表 (2026年7月4日)
+                </h3>
+                <p class="text-[10px] text-gray-500">今日天雨關係，請各位童軍務必守時並注意路滑：</p>
+                
+                <div class="mt-5 relative border-l-2 border-emerald-100 pl-4 ml-2 space-y-6">
+                    <div class="relative">
+                        <div class="absolute -left-[25px] mt-1.5 w-3 h-3 rounded-full bg-emerald-700 ring-4 ring-white"></div>
+                        <span class="text-xs font-bold text-emerald-700">10:00</span>
+                        <h4 class="font-bold text-xs text-slate-800">美孚地鐵站大堂集合</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">點名、安全說明、指引各小隊打開此指南並簽到。</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[25px] mt-1.5 w-3 h-3 rounded-full bg-emerald-700 ring-4 ring-white"></div>
+                        <span class="text-xs font-bold text-emerald-700">11:00</span>
+                        <h4 class="font-bold text-xs text-slate-800">中環 4 號碼頭上船 🚢</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">乘渡輪前往南丫島榕樹灣（船上可避雨及休息）。</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[25px] mt-1.5 w-3 h-3 rounded-full bg-emerald-700 ring-4 ring-white"></div>
+                        <span class="text-xs font-bold text-emerald-700">11:45 - 14:00 (加長版自由時間)</span>
+                        <h4 class="font-bold text-xs text-slate-800">榕樹灣小鎮自由午餐、避雨及手信採購 🛍️</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">時間延長至14:00！大家可在有遮蔽的大街餐飲、選購 Lamma 特色手信（詳見美食手信頁面），並同步解鎖 CP1 - CP3 定向任務。</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[25px] mt-1.5 w-3 h-3 rounded-full bg-emerald-700 ring-4 ring-white"></div>
+                        <span class="text-xs font-bold text-emerald-700">14:00</span>
+                        <h4 class="font-bold text-xs text-slate-800">出發前往洪聖爺灣沙灘 ➔ 打卡之旅</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">撐傘慢行健步前往沙灘，沿途解鎖 CP4（雨傘創意遮陣）與 CP5（幸福豆腐花照）。15:00 左右到達洪聖爺灣沙灘的安全乾燥區，進行 CP6 的風雨無懼大合照打卡！</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[25px] mt-1.5 w-3 h-3 rounded-full bg-emerald-700 ring-4 ring-white"></div>
+                        <span class="text-xs font-bold text-emerald-700">15:30 (開始折返)</span>
+                        <h4 class="font-bold text-xs text-slate-800">收拾、回程榕樹灣碼頭</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">15:30 開始原路慢步折返榕樹灣碼頭，確保 16:15 前抵達有蓋碼頭等候處。</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[25px] mt-1.5 w-3 h-3 rounded-full bg-emerald-700 ring-4 ring-white"></div>
+                        <span class="text-xs font-bold text-emerald-700">16:30 (乘船)</span>
+                        <h4 class="font-bold text-xs text-slate-800">中環渡輪起航 🚢</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">乘坐 16:30 渡輪返回中環碼頭，轉乘地鐵返美孚。</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute -left-[25px] mt-1.5 w-3 h-3 rounded-full bg-emerald-700 ring-4 ring-white"></div>
+                        <span class="text-xs font-bold text-emerald-700">17:30</span>
+                        <h4 class="font-bold text-xs text-slate-800">美孚地鐵站安全解散 👋</h4>
+                        <p class="text-[10px] text-gray-500 mt-0.5">圓滿完成雨中定向與探索之旅！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 區塊: 安全求助 (Safety Tab) -->
+        <div id="section-safety" class="hidden space-y-4">
+            <div class="bg-red-50 p-5 rounded-2xl shadow-sm border border-red-100">
+                <h3 class="font-black text-red-950 text-sm mb-1 flex items-center">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5 text-red-600"></i> 雨天安全與求助守則
+                </h3>
+                <p class="text-xs text-red-800 leading-relaxed mb-4">
+                    雨中健行安全第一！隨時保持警惕，注意地面濕滑。
+                </p>
+
+                <div class="space-y-3 text-xs text-red-950">
+                    <div class="p-3 bg-white rounded-xl border border-red-100">
+                        <h4 class="font-bold flex items-center mb-1 text-red-900">
+                            <i class="fa-solid fa-person-falling mr-1"></i> 1. 防滑防跌
+                        </h4>
+                        <p class="leading-relaxed">
+                            切勿在石板路、斜坡、樹葉泥地上奔跑。小隊成員要保持身位距離，互相提醒。
+                        </p>
+                    </div>
+                    <div class="p-3 bg-white rounded-xl border border-red-100">
+                        <h4 class="font-bold flex items-center mb-1 text-red-900">
+                            <i class="fa-solid fa-umbrella mr-1"></i> 2. 嚴禁下水與踏浪
+                        </h4>
+                        <p class="leading-relaxed">
+                            今日天雨風浪較大，嚴禁私自前往沙灘玩水、戲水或接觸海水！所有拍照和活動必須在遠離浪花的安全沙灘高地上進行。
+                        </p>
+                    </div>
+                    
+                    <!-- 聯絡 Bobby Sir -->
+                    <div class="p-4 bg-emerald-700 text-white rounded-xl space-y-2 shadow-sm">
+                        <h4 class="font-bold flex items-center text-xs">
+                            <i class="fa-solid fa-phone-volume mr-1.5"></i> 隨團領袖應急電話
+                        </h4>
+                        <p class="text-xs">若有身體不適、滑倒、雨傘損壞或任何意外，請立刻聯繫：</p>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="font-bold text-sm">Bobby Sir : 6263 2108</span>
+                            <a href="tel:62632108" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center space-x-1 shadow-md">
+                                <i class="fa-solid fa-phone"></i> <span>撥打聯絡</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 完整渡輪時間表 (週一至週日) -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="font-bold text-slate-800 text-xs flex items-center mb-2">
+                    <i class="fa-solid fa-ship text-sky-600 mr-1.5"></i> 中環 ⇄ 榕樹灣 完整渡輪時間表
+                </h3>
+                
+                <div class="space-y-4 text-[11px] text-slate-600">
+                    <!-- 平日船期 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <p class="font-bold text-emerald-900 flex items-center">
+                            <i class="fa-solid fa-calendar-day mr-1"></i> 星期一至星期六 (公眾假期除外)
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-200">
+                            <div>
+                                <p class="font-semibold text-slate-800">中環 開出 ➔ 榕樹灣</p>
+                                <p class="text-[10px] text-slate-500 leading-relaxed">
+                                    00:30, 06:30, 07:00, 07:40, 08:20, 09:00, 09:45, 10:30, 11:15, 12:00, 13:00, 14:00, 15:00, 16:00, 16:45, 17:30, 18:15, 19:00...
+                                </p>
+                            </div>
+                            <div class="border-l pl-2">
+                                <p class="font-semibold text-slate-800">榕樹灣 開出 ➔ 中環</p>
+                                <p class="text-[10px] text-slate-500 leading-relaxed">
+                                    06:20, 07:00, 07:30, 08:15, 09:00, 09:45, 10:30, 11:15, 12:00, 13:00, 14:00, 15:00, 16:00, <strong class="text-red-600">16:30</strong>, 17:15, 18:00...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 假日船期 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <p class="font-bold text-amber-800 flex items-center">
+                            <i class="fa-solid fa-umbrella-beach mr-1"></i> 星期日及公眾假期
+                        </p>
+                        <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-200">
+                            <div>
+                                <p class="font-semibold text-slate-800">中環 開出 ➔ 榕樹灣</p>
+                                <p class="text-[10px] text-slate-500 leading-relaxed">
+                                    00:30, 07:30, 08:20, 09:00, 09:40, 10:20, 11:00, 11:45, 12:30, 13:15, 14:00, 14:45, 15:30, 16:15, 17:00, 17:45, 18:30, 19:15...
+                                </p>
+                            </div>
+                            <div class="border-l pl-2">
+                                <p class="font-semibold text-slate-800">榕樹灣 開出 ➔ 中環</p>
+                                <p class="text-[10px] text-slate-500 leading-relaxed">
+                                    06:40, 07:30, 08:20, 09:00, 09:40, 10:20, 11:00, 11:45, 12:30, 13:15, 14:00, 14:45, <strong class="text-red-600">15:30</strong>, <strong class="text-red-600">16:30</strong>, 17:15, 18:00...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 定向關卡答題與核對彈窗 (CP Modal) -->
+    <div id="cp-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <!-- 彈窗頂部 -->
+            <div id="modal-header" class="scout-green text-white p-4 flex justify-between items-center">
+                <div>
+                    <span id="modal-cp-badge" class="bg-yellow-400 text-slate-900 px-2.5 py-0.5 rounded-full text-[10px] font-black mr-1.5">CP 1</span>
+                    <h3 id="modal-title" class="font-bold text-sm inline">任務標題</h3>
+                </div>
+                <button onclick="closeCPModal()" class="text-white hover:text-slate-200 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <!-- 彈窗內容 -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-grow text-xs leading-relaxed">
+                <p id="modal-description" class="text-gray-600 leading-relaxed"></p>
+                
+                <!-- 問答題選擇區 -->
+                <div id="modal-quiz-container" class="space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <p id="modal-question" class="font-bold text-slate-800 text-sm"></p>
+                    <div id="modal-options" class="space-y-2">
+                        <!-- 選項按鈕動態注入 -->
+                    </div>
+                </div>
+
+                <!-- 動作打卡說明 -->
+                <div id="modal-action-note" class="bg-blue-50 p-3.5 rounded-xl border border-blue-200 hidden space-y-1.5 text-[11px] text-blue-900">
+                    <p class="font-bold flex items-center"><i class="fa-solid fa-camera mr-1"></i> 【今日雨天專屬打卡動作】說明：</p>
+                    <p id="action-instruction" class="font-medium leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- 彈窗底部 -->
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-2">
+                <button onclick="closeCPModal()" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold text-xs hover:bg-slate-300 transition">稍後再挑戰</button>
+                <button id="modal-submit-btn" class="bg-emerald-700 text-white px-5 py-2 rounded-xl font-bold text-xs hover:bg-emerald-800 transition">完成並提交核對</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部固定導航欄 -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 py-2 px-3 flex justify-around items-center z-40 rounded-t-2xl shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+        <button onclick="switchTab('tab-dashboard')" class="nav-btn flex flex-col items-center space-y-0.5 text-emerald-700 font-bold">
+            <i class="fa-solid fa-compass text-lg"></i>
+            <span class="text-[10px]">雨中定向</span>
+        </button>
+        <button onclick="switchTab('tab-checklist')" class="nav-btn flex flex-col items-center space-y-0.5 text-slate-400 hover:text-emerald-700">
+            <i class="fa-solid fa-cookie-bite text-lg"></i>
+            <span class="text-[10px]">美食手信</span>
+        </button>
+        <button onclick="switchTab('tab-schedule')" class="nav-btn flex flex-col items-center space-y-0.5 text-slate-400 hover:text-emerald-700">
+            <i class="fa-regular fa-clock text-lg"></i>
+            <span class="text-[10px]">雨日行程</span>
+        </button>
+        <button onclick="switchTab('tab-safety')" class="nav-btn flex flex-col items-center space-y-0.5 text-slate-400 hover:text-emerald-700">
+            <i class="fa-solid fa-shield-halved text-lg"></i>
+            <span class="text-[10px]">安全求助</span>
+        </button>
+    </nav>
+
+    <!-- 核心數據與互動 JS 控制邏輯 -->
+    <script>
+        // 核心遊戲狀態
+        const gameState = {
+            teamName: '',
+            leaderName: '',
+            score: 0,
+            completedCPs: [] 
+        };
+
+        // 6 個全新天雨打卡定向關卡數據配置
+        const checkpointsData = {
+            1: {
+                id: 1,
+                title: "南丫島歷史挑戰",
+                badge: "CP 1 • 碼頭",
+                points: 50,
+                desc: "恭喜你們成功在雨中踏上南丫島榕樹灣！南丫島是香港第三大島嶼。在出發前，請小組一起回答這條經典地理問題：",
+                question: "南丫島之所以被稱為「南丫島」，是因為島嶼在地理輪廓上像哪一個字？",
+                options: [
+                    "像中文字的「丫」字（代表樹汁分叉） 🌱",
+                    "像中文字的「大」字 🪵",
+                    "像英文字母中的「S」 🧭",
+                    "像一條游動中的大魚 🐟"
+                ],
+                correctAnswer: 0
+            },
+            2: {
+                id: 2,
+                title: "大街皇家郵筒調查",
+                badge: "CP 2 • 大街",
+                points: 80,
+                desc: "在大街漫步買手信時，請留意路旁綠色的「公眾信箱（郵筒）」。這在香港非常罕有，請找出並仔細觀察：",
+                question: "這座充滿歷史感的綠色老郵筒正面，鑄有哪位英國君主的專屬皇家徽章字樣？",
+                options: [
+                    "維多利亞女皇 (VR)",
+                    "伊利沙伯二世女皇 (ER II)",
+                    "喬治五世 (GR V)",
+                    "愛德華七世 (ER VII)"
+                ],
+                correctAnswer: 1
+            },
+            3: {
+                id: 3,
+                title: "西洋石獅守護神",
+                badge: "CP 3 • 天后古廟",
+                points: 80,
+                desc: "抵達有蓋的天后古廟避雨。這座廟大門兩側的守護石獅子中外聞名。請走近細緻觀察這對特別的石獅子：",
+                question: "這對石獅子與香港其他中式天后廟大不相同，究竟有何最特別的西洋特色？",
+                options: [
+                    "牠們是罕見的「西洋雕刻風格」石獅，雙眼呈寫實眼珠直視前方 🦁",
+                    "牠們背部雕刻有小翅膀 ✨",
+                    "牠們是用沉香木頭雕刻而非石頭 🪵",
+                    "左邊的獅子踩著一隻螃蟹 🦀"
+                ],
+                correctAnswer: 0
+            },
+            4: {
+                id: 4,
+                title: "雨中創意遮陣大合照",
+                badge: "CP 4 • 動作打卡",
+                points: 100,
+                isAction: true,
+                desc: "【雨中任務 1】：天公不作美，但童軍無懼風雨！請全隊在前往天后廟或豆腐花店的路上，選一處特色街景或翠綠樹蔭背景，用全組人的雨傘／雨衣排成一個獨特的形狀（例如代表童軍三指誓詞的三角形），拍下一張熱情洋溢的「雨傘創意陣型照」！",
+                question: "在濕滑路段和雨中活動時，以下哪項是童軍最應該做的？",
+                options: [
+                    "為了不淋濕，在大街上快速狂奔 🏃‍♂️",
+                    "穿著防滑鞋，注意腳下，與隊友保持安全身位及適當距離慢慢行走 🚶‍♀️",
+                    "把雨傘當行山杖用力杵地 🌂",
+                    "收起雨遮直接淋雨展示勇氣 🌧️"
+                ],
+                correctAnswer: 1,
+                actionDesc: "全組用雨傘或雨帽排成特別的徽章陣型合照，為雨中的南丫島之旅留下最具創意的回憶！"
+            },
+            5: {
+                id: 5,
+                title: "暖心豆花浮誇幸福吃相照",
+                badge: "CP 5 • 動作打卡",
+                points: 100,
+                isAction: true,
+                desc: "【雨中任務 2】：順利來到建興亞婆豆腐花避雨補給！在享用這碗遠近馳名的滑嫩豆花時，請全體組員端著豆腐花，拍一張「最浮誇、最享受吃貨大合照」！同時回答這條營養科學題來完成核對：",
+                question: "黃豆製成的豆腐花，含有豐富的什麼優質營養素，特別適合在徒步遠足後幫助補充身體體力與肌肉修復？",
+                options: [
+                    "精製反式脂肪 🥩",
+                    "優質植物性蛋白質 (Protein) 🥛",
+                    "高濃度的維他命 C 🍊",
+                    "純天然葡萄糖與果糖 🍏"
+                ],
+                correctAnswer: 1,
+                actionDesc: "全隊每人端著豆花，做出幸福、誇張或搞笑的吃相並拍下一張小隊暖心大合照！"
+            },
+            6: {
+                id: 6,
+                title: "洪聖爺灣沙灘煙雨打卡",
+                badge: "CP 6 • 動作打卡",
+                points: 120,
+                isAction: true,
+                desc: "【雨中任務 3】：今天雖然不方便落海玩水，但洪聖爺灣沙灘在雨霧籠罩下更顯朦朧美！請全隊在「沙灘安全、乾燥的高地上」，背靠風雨大海與沙灘，擺出代表童軍微笑與毅力的手勢合照打卡！同時回答這條安全常識題：",
+                question: "在雨天站在沙灘安全邊線（不接觸海水）進行大合照時，以下哪一項是安全重點？",
+                options: [
+                    "為了拍照好看，特地跑到海浪沖刷的濕滑邊緣拍照 🌊",
+                    "全程在乾燥且遠離浪花的沙灘安全區拍照，嚴格遵守紅旗警告不下海，合影完快速撤回有蓋處避雨 🚩",
+                    "一邊打傘一邊在水深及膝處擺 Pose 🌂",
+                    "不穿鞋子在打浪處快速跑過 🏃"
+                ],
+                correctAnswer: 1,
+                actionDesc: "全體成員在遠離打浪點的乾燥安全沙灘上，舉起童軍三指或並排大笑合影，記錄下你們乘風破雨、無懼艱難抵達終點的豪邁身影！"
+            }
+        };
+
+        // 頁面初始化：讀取本地儲存的遊戲進度
+        window.onload = function() {
+            const saved = localStorage.getItem('lamma_scout_guide_state_2026');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                Object.assign(gameState, parsed);
+                
+                document.getElementById('section-setup').classList.add('hidden');
+                document.getElementById('section-dashboard').classList.remove('hidden');
+                document.getElementById('bottom-nav').classList.remove('hidden');
+                
+                updateUI();
+            }
+            updateScheduleStatusBanner();
+            setInterval(updateScheduleStatusBanner, 30000); // 30s check
+        };
+
+        // 開始探索登記
+        function startAdventure() {
+            const team = document.getElementById('input-team-name').value.trim();
+            const leader = document.getElementById('input-leader-name').value.trim();
+
+            if (!team || !leader) {
+                showToast("請輸入小組名稱與隊長名字！", "fa-circle-exclamation text-red-500");
+                return;
+            }
+
+            gameState.teamName = team;
+            gameState.leaderName = leader;
+            gameState.score = 0;
+            gameState.completedCPs = [];
+
+            saveState();
+
+            document.getElementById('section-setup').classList.add('hidden');
+            document.getElementById('section-dashboard').classList.remove('hidden');
+            document.getElementById('bottom-nav').classList.remove('hidden');
+
+            showToast("登記成功！開啟今日雨中探索！", "fa-circle-check text-green-500");
+            updateUI();
+        }
+
+        // 保存狀態
+        function saveState() {
+            localStorage.setItem('lamma_scout_guide_state_2026', JSON.stringify(gameState));
+        }
+
+        // 更新 UI 顯示
+        function updateUI() {
+            document.getElementById('score-val').innerText = gameState.score;
+            document.getElementById('summary-team-name').innerText = gameState.teamName;
+            document.getElementById('summary-leader-name').innerText = gameState.leaderName;
+
+            const total = 6;
+            const completed = gameState.completedCPs.length;
+            document.getElementById('progress-text').innerText = `${completed} / ${total}`;
+
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById(`btn-cp${i}`);
+                const badge = document.getElementById(`cp-badge-${i}`);
+                if (btn) {
+                    if (gameState.completedCPs.includes(i)) {
+                        btn.innerText = "已完成 ✅";
+                        btn.className = "bg-slate-200 text-slate-500 px-3 py-1 rounded-lg text-xs font-semibold cursor-default pointer-events-none";
+                        if (badge) {
+                            badge.classList.remove('bg-emerald-100', 'text-emerald-800', 'bg-blue-100', 'text-blue-800');
+                            badge.classList.add('bg-slate-300', 'text-slate-600');
+                        }
+                    } else {
+                        btn.innerText = "開始挑戰";
+                        btn.className = "bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-800 transition shrink-0";
+                    }
+                }
+            }
+        }
+
+        // 動態監測當前日程
+        function updateScheduleStatusBanner() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const timeVal = hours * 100 + minutes;
+
+            let statusStr = "準備集結中...";
+            if (timeVal >= 1000 && timeVal < 1100) {
+                statusStr = "美孚地鐵站大堂集合中";
+            } else if (timeVal >= 1100 && timeVal < 1145) {
+                statusStr = "中環碼頭登船出航中 🚢";
+            } else if (timeVal >= 1145 && timeVal < 1400) {
+                statusStr = "大街自由午餐、避雨及買手信中 🛍️";
+            } else if (timeVal >= 1400 && timeVal < 1530) {
+                statusStr = "出發往洪聖爺沙灘及打卡大合影中 📸";
+            } else if (timeVal >= 1530 && timeVal < 1630) {
+                statusStr = "收拾行李，原路慢步折返榕樹灣碼頭";
+            } else if (timeVal >= 1630 && timeVal < 1730) {
+                statusStr = "正乘坐 16:30 渡輪返回市區碼頭中";
+            } else if (timeVal >= 1730) {
+                statusStr = "今日南丫島探索行程已順利圓滿結束！";
+            }
+
+            const banner = document.getElementById('schedule-status');
+            if (banner) banner.innerText = `目前行程：${statusStr}`;
+        }
+
+        // 導航分頁切換
+        function switchTab(tabId) {
+            document.getElementById('section-dashboard').classList.add('hidden');
+            document.getElementById('section-checklist').classList.add('hidden');
+            document.getElementById('section-schedule').classList.add('hidden');
+            document.getElementById('section-safety').classList.add('hidden');
+
+            if (tabId === 'tab-dashboard') {
+                document.getElementById('section-dashboard').classList.remove('hidden');
+            } else if (tabId === 'tab-checklist') {
+                document.getElementById('section-checklist').classList.remove('hidden');
+            } else if (tabId === 'tab-schedule') {
+                document.getElementById('section-schedule').classList.remove('hidden');
+            } else if (tabId === 'tab-safety') {
+                document.getElementById('section-safety').classList.remove('hidden');
+            }
+
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('text-emerald-700', 'font-bold');
+                btn.classList.add('text-slate-400');
+            });
+            event.currentTarget.classList.remove('text-slate-400');
+            event.currentTarget.classList.add('text-emerald-700', 'font-bold');
+        }
+
+        let currentModalCP = null;
+        let selectedOptionIndex = null;
+
+        function openCPModal(cpId) {
+            const cpData = checkpointsData[cpId];
+            if (!cpData) return;
+
+            currentModalCP = cpId;
+            selectedOptionIndex = null;
+
+            document.getElementById('modal-cp-badge').innerText = cpData.badge;
+            document.getElementById('modal-title').innerText = cpData.title;
+            document.getElementById('modal-description').innerText = cpData.desc;
+            document.getElementById('modal-question').innerText = cpData.question;
+
+            const actionNote = document.getElementById('modal-action-note');
+            if (cpData.isAction) {
+                actionNote.classList.remove('hidden');
+                document.getElementById('action-instruction').innerText = cpData.actionDesc;
+            } else {
+                actionNote.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('modal-options');
+            optionsContainer.innerHTML = '';
+            
+            cpData.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-emerald-50 transition text-xs font-semibold flex items-center justify-between";
+                btn.innerHTML = `<span>${option}</span><span class="option-check text-emerald-700 hidden"><i class="fa-solid fa-circle-check"></i></span>`;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('modal-submit-btn').onclick = submitChallenge;
+            document.getElementById('cp-modal').classList.remove('hidden');
+        }
+
+        function closeCPModal() {
+            document.getElementById('cp-modal').classList.add('hidden');
+            currentModalCP = null;
+            selectedOptionIndex = null;
+        }
+
+        function selectOption(index, btnElement) {
+            selectedOptionIndex = index;
+            const options = document.getElementById('modal-options').children;
+            for (let i = 0; i < options.length; i++) {
+                options[i].classList.remove('bg-emerald-100', 'border-emerald-500');
+                options[i].querySelector('.option-check').classList.add('hidden');
+            }
+            btnElement.classList.add('bg-emerald-100', 'border-emerald-500');
+            btnElement.querySelector('.option-check').classList.remove('hidden');
+        }
+
+        // 核對定向答案
+        function submitChallenge() {
+            if (currentModalCP === null) return;
+            const cpData = checkpointsData[currentModalCP];
+
+            if (selectedOptionIndex === null) {
+                showToast("請先選擇一個答案！", "fa-triangle-exclamation text-amber-500");
+                return;
+            }
+
+            if (selectedOptionIndex === cpData.correctAnswer) {
+                gameState.score += cpData.points;
+                gameState.completedCPs.push(currentModalCP);
+                saveState();
+                updateUI();
+                closeCPModal();
+                showToast(`🎉 答案正確！成功獲取 ${cpData.points} 分！`, "fa-circle-check text-green-500");
+            } else {
+                showToast("❌ 答案不正確，請小隊互相商量後再試！", "fa-circle-xmark text-red-500");
+            }
+        }
+
+        // 互動式地圖點擊事件
+        function highlightMapItem(type, id) {
+            const popover = document.getElementById('map-popover');
+            const popoverText = document.getElementById('popover-text');
+            
+            popover.classList.remove('opacity-0', 'translate-y-4');
+            popover.classList.add('opacity-100', 'translate-y-0');
+
+            if (type === 'cp') {
+                const cp = checkpointsData[id];
+                popoverText.innerHTML = `🌟 <strong>${cp.badge}：</strong>${cp.title} (${cp.points}★)`;
+            } else if (type === 'food') {
+                if (id === 'r1') {
+                    popoverText.innerHTML = `🍜 <strong>R1 壽記茶餐廳：</strong>本地風味/下午茶 (約$50-70/人)`;
+                } else if (id === 'r2') {
+                    popoverText.innerHTML = `☕ <strong>R2 書虫咖啡：</strong>西式及全日早餐 (約$60-90/人)`;
+                } else if (id === 'r3') {
+                    popoverText.innerHTML = `🍧 <strong>R3 建興亞婆豆腐花：</strong>地標甜品 (約$15-20/碗)`;
+                } else if (id === 's1') {
+                    popoverText.innerHTML = `🎁 <strong>S1 南丫金源醬園：</strong>手工秘製蝦膏特產 (約$30-60/樽)`;
+                } else if (id === 's3') {
+                    popoverText.innerHTML = `👕 <strong>S3 Lamma Brand：</strong>原創潮流海島精品/T-shirt (約$80-250)`;
+                }
+            }
+        }
+
+        function closePopover() {
+            const popover = document.getElementById('map-popover');
+            popover.classList.add('opacity-0', 'translate-y-4');
+        }
+
+        // Toast 彈出
+        function showToast(message, iconClass = "fa-info-circle") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+            toastIcon.innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
